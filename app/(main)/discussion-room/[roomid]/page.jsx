@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/convex/_generated/api';
 import { AIModel, ConvertTextToSpeech, getToken } from '@/services/GlobalServices';
 import { CoachingExpert } from '@/services/Options';
-import { UserButton } from '@stackframe/stack';
+// import { UserButton } from '@stackframe/stack';
 import { RealtimeTranscriber } from 'assemblyai';
 import { useMutation, useQuery } from 'convex/react';
 import { Loader2Icon } from 'lucide-react';
@@ -91,18 +91,15 @@ const connectToServer = async () => {
 
     // 2️⃣ Open WebSocket connection to Universal Streaming API
     const wsUrl = `wss://api.assemblyai.com/v2/realtime/ws?sample_rate=16000`;
-    const socket = new WebSocket(wsUrl, [], {
-      headers: {
-        Authorization: token,
-      },
-    });
+    const socket = new WebSocket(wsUrl);
 
     // Save WebSocket reference
     realtimeTranscriber.current = socket;
 
     // 3️⃣ Event: connection opened
     socket.onopen = () => {
-      console.log("Connected to AssemblyAI Universal Streaming API");
+      console.log("Connected to AssemblyAI Universal Streaming API, sending auth...");
+      socket.send(JSON.stringify({ authorization: token }));
       toast.success("Connected to server");
       setEnableMic(true);
     };
@@ -293,7 +290,7 @@ function arrayBufferToBase64(buffer) {
             {audioUrl && <audio src={audioUrl} type='audio/mp3' autoPlay />}
 
             <div className='p-5 bg-gray-200 px-10 rounded-lg absolute bottom-10 right-10'>
-              <UserButton />
+              {/* <UserButton /> */}
             </div>
           </div>
 

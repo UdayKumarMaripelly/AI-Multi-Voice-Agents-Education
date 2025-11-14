@@ -13,10 +13,10 @@ export const getToken = async () => {
     try {
         const result = await axios.get('/api/getToken');
         console.log("AssemblyAI token received:", result.data.token);  // <-- debug
-        return result.data;
+        return result.data.token;
     } catch (err) {
         console.error("Error fetching token:", err);
-        return { token: null };
+        return null;
     }
 }
 

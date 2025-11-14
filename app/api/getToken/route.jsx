@@ -1,4 +1,3 @@
-import { AssemblyAI } from "assemblyai";
 import { NextResponse } from "next/server";
 
 export async function GET() {
@@ -13,7 +12,26 @@ export async function GET() {
       );
     }
 
-    return NextResponse.json({ token: apiKey });
+    const response = await fetch("https://api.assemblyai.com/v2/realtime/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: apiKey,
+      },
+      body: JSON.stringify({ expires_in: 3600 }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("Failed to get AssemblyAI token:", errorData);
+      return NextResponse.json(
+        { error: "Failed to get AssemblyAI token" },
+        { status: response.status }
+      );
+    }
+
+    const data = await response.json();
+    return NextResponse.json({ token: data.token });
   } catch (err) {
     console.error("Error in /api/getToken:", err);
     return NextResponse.json(
@@ -22,4 +40,3 @@ export async function GET() {
     );
   }
 }
-

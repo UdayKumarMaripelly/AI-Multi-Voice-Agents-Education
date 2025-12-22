@@ -13,7 +13,11 @@ export async function GET() {
       );
     }
 
-    return NextResponse.json({ token: apiKey });
+    const client = new AssemblyAI({ apiKey });
+    const token = await client.realtime.createTemporaryToken({ expires_in: 3600 });
+
+
+    return NextResponse.json({ token });
   } catch (err) {
     console.error("Error in /api/getToken:", err);
     return NextResponse.json(
